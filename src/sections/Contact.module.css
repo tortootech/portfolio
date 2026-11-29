@@ -1,0 +1,149 @@
+.section { z-index: 5; display: flex; flex-direction: column; }
+.inner { padding: calc(var(--bar-h) + 9vh) var(--gutter) 0; flex: 1; }
+
+/* two columns like the reference: details left, form card right */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(40px, 6vw, 110px);
+  align-items: start;
+  max-width: 1400px;
+}
+.details { min-width: 0; }
+
+/* a light slate that clears 4.5:1 on navy for the small caps */
+.kicker, .focus, .k { color: color-mix(in srgb, var(--slate) 78%, var(--cream)); }
+.kicker { display: flex; align-items: center; gap: 14px; letter-spacing: 0.24em; }
+.rule { width: 44px; height: 1px; background: currentColor; }
+
+.name {
+  margin-top: 26px;
+  font-size: clamp(64px, 10.5vw, 176px);
+  line-height: 0.86;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+}
+.name span { display: block; }
+.first { font-weight: 800; color: var(--cream); }
+.last { font-weight: 700; color: var(--slate); }
+
+.focus { margin-top: 26px; letter-spacing: 0.2em; line-height: 1.8; font-size: 12px; }
+.bar { margin: 0 0.8em; opacity: 0.7; }
+.focus > span { white-space: nowrap; } /* "Power BI" never splits */
+
+.list { margin-top: clamp(28px, 5vh, 48px); border-top: 1px solid color-mix(in srgb, var(--slate) 35%, transparent); }
+.row { padding: 16px 0 15px; border-bottom: 1px solid color-mix(in srgb, var(--slate) 35%, transparent); }
+.k { font-size: 11px; letter-spacing: 0.22em; }
+.v { margin: 8px 0 0; display: flex; flex-wrap: nowrap; align-items: center; gap: 8px 14px; min-width: 0; }
+.icon { flex: none; color: var(--slate); }
+.value {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font: 400 clamp(17px, 1.4vw, 21px)/1.3 var(--font-ui);
+  color: var(--cream);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+a.value:hover { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+a.value:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
+/* email: the underline accent from the reference */
+.accent { text-decoration: underline; text-decoration-color: var(--slate); text-decoration-thickness: 2px; text-underline-offset: 7px; }
+.copy {
+  min-width: 76px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--slate);
+  font: 500 11px/1 var(--font-ui);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cream);
+  transition: background-color 0.25s, color 0.25s;
+}
+.copy:hover { background: var(--cream); color: var(--navy); }
+.copy:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
+/* touch: a full 44px target without making the pill look bigger */
+@media (pointer: coarse) { .copy { min-height: 44px; } }
+
+.formCol { min-width: 0; }
+
+@media (max-width: 1023px) {
+  .grid { grid-template-columns: 1fr; }
+  .formCol { max-width: 640px; }
+}
+@media (max-width: 767px) {
+  .inner { padding: calc(var(--bar-h) + 40px) 16px 0; }
+  .name { font-size: clamp(56px, 18vw, 96px); }
+  .focus { font-size: 11px; letter-spacing: 0.1em; }
+  .bar { margin: 0 0.5em; }
+}
+
+/* ---------- giant closing line ---------- */
+.closing {
+  position: relative;
+  display: block;
+  margin: clamp(48px, 10vh, 120px) 0 0;
+  padding: 0 calc(var(--gutter) * 0.5);
+  font: 800 clamp(72px, 19.5vw, 420px)/0.86 var(--font-display);
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  text-decoration: none;
+  /* solid, quiet tone first (no outline: Inter's overlapping contours show through a stroke) */
+  color: color-mix(in srgb, var(--cream) 16%, var(--navy));
+}
+.base { display: inline-block; }
+.chWrap { display: inline-block; overflow: hidden; padding-bottom: 0.06em; margin-bottom: -0.06em; }
+.ch { display: inline-block; }
+.fill {
+  position: absolute;
+  inset: 0 calc(var(--gutter) * 0.5);
+  color: var(--cream);
+  clip-path: inset(0 100% 0 0); /* GSAP scrubs this open with the scroll */
+  pointer-events: none;
+}
+/* reduced motion: no scroll scrub, so fill on hover/focus instead */
+@media (prefers-reduced-motion: reduce) {
+  .fill { transition: clip-path 0.9s var(--ease-out); }
+  .closing:hover .fill,
+  .closing:focus-visible .fill { clip-path: inset(0 0 0 0); }
+}
+.closing:focus-visible { outline-color: var(--cream); outline-offset: -4px; }
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 28px calc(var(--gutter) + 170px) 30px calc(var(--gutter) + 130px); /* clear of the counter and the Connect with me button */
+  border-top: 1px solid var(--line-on-navy);
+  font-size: 14px;
+  color: var(--cream-soft);
+}
+.top { font: 600 14px/1 var(--font-ui); color: var(--cream); padding: 8px 0; }
+.top:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+@media (max-width: 767px) {
+  .inner { padding: calc(var(--bar-h) + 40px) 16px 0; }
+  .foot { padding: 24px 16px 92px; } /* room for the counter and the Connect with me button */
+}
+/* 44px touch targets */
+.top { min-height: 44px; }
+/* LinkedIn / GitHub: plain buttons that go straight to the profile */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 1px solid var(--slate);
+  color: var(--cream);
+  font: 600 15px/1 var(--font-ui);
+  text-decoration: none;
+  transition: background-color 0.3s, color 0.3s, transform 0.3s var(--ease-out);
+}
+.pill:hover { background: var(--cream); color: var(--navy); transform: translateY(-1px); }
+.pill:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }

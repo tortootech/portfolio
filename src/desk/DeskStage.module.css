@@ -1,0 +1,250 @@
+.stage {
+  position: relative;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--slate);
+  color: var(--navy);
+}
+
+.world {
+  --fw: clamp(92px, min(13.5vw, 24vh), 240px);
+  --fh: calc(var(--fw) * 1.18);
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 55%;
+}
+:global(html:not(.intro-done)) .motion .world { transform: scale(1.2); } /* the intro pulls the camera back to 1 */
+
+/* ---------- desk surface: flat slate, faint navy grain, soft vignette ---------- */
+.desk {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 90% at 50% 45%, transparent 50%, color-mix(in srgb, var(--navy) 26%, transparent) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .078 0 0 0 0 .157 0 0 0 0 .255 0 0 0 .32 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    var(--slate);
+  background-size: auto, 220px 220px, auto;
+}
+
+/* ---------- shared layers: parallax (translate) + idle float (transform) ---------- */
+.par {
+  /* translate is written per piece by the mouse parallax (DeskStage.tsx); the transition smooths it */
+  transition: translate 0.9s var(--ease-out);
+}
+.float { animation: float var(--fd, 6s) ease-in-out var(--fdl, 0s) infinite alternate; }
+.tidy .float, .still .float { animation: none; }
+@keyframes float {
+  from { transform: translate3d(0, -1.5px, 0); }
+  to { transform: translate3d(0, 1.5px, 0); }
+}
+.live [data-folder-part],
+.live [data-paper],
+.live [data-zoom] { will-change: transform; }
+
+/* ---------- folders ---------- */
+.row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 7vh;
+  display: flex;
+  justify-content: center;
+  gap: clamp(10px, 1.7vw, 30px);
+}
+.slot { position: relative; width: var(--fw); height: var(--fh); }
+.back, .front { position: absolute; left: 0; right: 0; }
+.back { top: 0; bottom: 0; }
+.back .par, .back .float, .front .par, .front .float { height: 100%; }
+.backFace {
+  position: absolute;
+  inset: 8% 0 0;
+  background: var(--navy-2);
+  border-radius: 3px 6px 5px 5px;
+  box-shadow: var(--shadow-1);
+}
+.tab {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% - 1px);
+  width: 46%;
+  height: calc(var(--fh) * 0.09);
+  display: flex;
+  align-items: center;
+  padding-left: 9%;
+  background: var(--navy-2);
+  border-radius: 5px 8px 0 0;
+  color: var(--cream-soft);
+  font: 500 calc(var(--fw) * 0.07) / 1 var(--font-mono);
+}
+.front {
+  top: 27%;
+  bottom: 0;
+  transform-origin: 50% calc(var(--fh) * 0.23); /* = slot center, so messy rotation is rigid with the back */
+}
+.frontFace,
+.frontInside {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 2px 2px 5px 5px;
+}
+.frontFace {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: calc(var(--fw) * 0.02);
+  padding: 10%;
+  background: var(--navy);
+  box-shadow: 0 -1px 0 color-mix(in srgb, var(--cream) 10%, transparent) inset, var(--shadow-1);
+  color: var(--cream);
+}
+.frontInside {
+  transform: rotateX(180deg);
+  background: var(--navy-3);
+  border-radius: 5px 5px 2px 2px;
+}
+.fNum { font: 400 calc(var(--fw) * 0.062) / 1 var(--font-mono); color: var(--cream-soft); }
+.fLabel { font: 600 calc(var(--fw) * 0.098) / 1.1 var(--font-display); letter-spacing: -0.02em; }
+
+/* ---------- papers ---------- */
+.paper { position: absolute; left: 8%; top: 3%; width: 84%; aspect-ratio: 100 / 128; }
+.paperB { left: 4%; top: 9%; }
+.paper .par, .paper .float { width: 100%; height: 100%; }
+.sheet {
+  width: 100%;
+  height: 100%;
+  background: var(--cream);
+  border-radius: 2px;
+  box-shadow: var(--shadow-1);
+}
+.sheet { position: relative; }
+.sheet svg { width: 100%; height: 100%; }
+/* paper clip on the top edge of each sheet */
+.sheet .clip {
+  position: absolute;
+  left: 80%;
+  top: -5.5%;
+  width: 6.5%;
+  height: auto;
+  aspect-ratio: 14 / 36;
+  overflow: visible;
+  fill: none;
+  stroke: var(--slate-deep);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+  filter: drop-shadow(0.5px 1px 0.6px color-mix(in srgb, var(--navy) 35%, transparent));
+}
+.paperB .sheet .clip { left: 66%; } /* the two sheets in a folder: clips side by side, clear of the tab */
+.sheet .clipShade { stroke: var(--navy); stroke-width: 2.6; opacity: 0.35; transform: translate(0.4px, 0.5px); }
+
+/* ---------- the zoom folder: one piece, native size ≈ the screen, scaled down to the slot ---------- */
+.zoom {
+  --fh: calc(var(--fw) * 1.18);
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 70;
+  width: var(--fw);
+  height: var(--fh);
+  visibility: hidden;
+  perspective: calc(var(--fw) * 2.4);
+}
+.zoom .backFace { background: var(--navy); }
+.zoom .tab { background: var(--navy); }
+.zFront {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 27%;
+  bottom: 0;
+  transform-origin: 50% 100%;
+  transform-style: preserve-3d;
+}
+
+/* ---------- hero copy ---------- */
+.copy {
+  position: absolute;
+  left: var(--gutter);
+  top: 21vh;
+  max-width: min(64vw, 900px);
+  z-index: 58;
+}
+.name { font-size: clamp(46px, 7.4vw, 132px); color: var(--navy); }
+.name strong { font-weight: 700; }
+.name em { font-weight: 300; }
+.lead {
+  margin-top: clamp(16px, 2.2vh, 28px);
+  max-width: 36ch;
+  font: 500 clamp(24px, 1.8vw, 30px) / 1.25 var(--font-body); /* ≥24px: large text, AA on the slate desk */
+  letter-spacing: -0.02em;
+  color: var(--navy);
+}
+.lead span { display: block; text-wrap: balance; } /* a row that must wrap on a phone wraps evenly */
+/* the second pair: lighter weight, same navy ink (a slate tint would vanish on the slate desk) */
+.leadSoft { font-weight: 300; margin-top: 0.15em; }
+.lead span + .leadSoft:not(.leadSoft + .leadSoft) { margin-top: 0.55em; }
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: clamp(20px, 3vh, 34px);
+  padding: 13px 20px;
+  border-radius: 999px;
+  background: var(--navy);
+  color: var(--cream);
+  font: 500 15px/1 var(--font-ui);
+  text-decoration: none;
+  transition: transform 0.35s var(--ease-out), background-color 0.3s;
+}
+.cta:hover { transform: translateY(-2px); background: var(--slate-deep); }
+.cta:focus-visible { outline-color: var(--navy); }
+
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: 3.2vh;
+  translate: -50% 0;
+  z-index: 59;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: var(--navy);
+  color: var(--cream);
+  white-space: nowrap;
+}
+.hintDot { width: 6px; height: 6px; border-radius: 50%; background: var(--cream); animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.25; transform: translateY(3px); } }
+
+/* reduced motion: tidy state, fade only */
+.still .copy { animation: fadeIn 0.9s ease both 0.2s; }
+@keyframes fadeIn { from { opacity: 0; } }
+.toolkitStatic { position: relative; }
+
+@media (max-width: 1099px) {
+  .copy { max-width: 72vw; }
+}
+
+/* short laptop screens: lift the copy so it clears the folder row */
+@media (min-width: 768px) and (max-height: 800px) {
+  .copy { top: 15vh; }
+}
+
+/* ---------- mobile ---------- */
+@media (max-width: 767px) {
+  .world { --fw: min(27vw, 19vh); }
+  .row { bottom: calc(11vh + env(safe-area-inset-bottom)); gap: 10px; } /* clear of the hint and the Connect button */
+  .copy { left: 16px; right: 16px; top: calc(var(--bar-h) + 7vh); max-width: none; }
+  .name { font-size: clamp(40px, 12vw, 64px); }
+  .lead { font-size: 24px; max-width: none; }
+  .cta { padding: 12px 18px; }
+  .hint { bottom: 2vh; }
+}
+@media (max-width: 767px) and (max-height: 640px) {
+  .lead { font-size: 19px; font-weight: 700; } /* ≥18.66px bold = large text for AA */
+  .lead .leadSoft { font-weight: 700; }
+}
+.cta { min-height: 44px; }
