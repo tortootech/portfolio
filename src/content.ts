@@ -12,10 +12,15 @@ export const site = {
   /** Top-left word in the header. */
   barName: 'Portfolio',
   year: '©2026',
-  title: 'Vartika Yadav: Business Analyst in the making',
+  /** Browser tab and the blue link on Google: her name first, then what the page is. */
+  title: 'Vartika Yadav | Business Analyst Portfolio',
+  /** The grey lines under the link on Google (keep under ~160 characters). */
   description:
-    'Vartika Yadav turns messy business problems into clear requirements, clean data and decisions people can act on. SQL, Excel, Power BI and BA documentation.',
-  url: 'https://vartikayadav.in/',
+    'Vartika Yadav, Business Analyst from Jaipur. Portfolio of SQL, Power BI and Excel projects, BRDs, user stories and case studies. BBA, JECRC University.',
+  /** Share-card wording. */
+  tagline: 'Messy business problems in, clear requirements, clean data and decisions out.',
+  /** The one address search engines should list (vartikayadav.in redirects here). */
+  url: 'https://www.vartikayadav.in/',
 };
 
 export const intro = {
