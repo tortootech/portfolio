@@ -241,12 +241,12 @@ export const experience: ExperienceItem[] = [
     points: [],
   },
   {
-    dates: 'Feb 2026 – Present',
+    dates: 'Feb 2026 – Oct 2026',
     role: 'Co-Founder',
     org: 'Airflow Station',
     kind: 'work',
     points: [
-      'Building street-light-style infrastructure that generates its own power from solar and traffic wind wake and purifies the air.',
+      'Co-founded street-light-style infrastructure that generates its own power from solar and traffic wind wake and purifies the air.',
       'Incubated at IIT Jodhpur; won Envirothon at Dr. B Lal Institute of Technology.',
       'IIT Jodhpur representative at the MSME Idea Hackathon; TIE Global Pitchathon (Delhi NCR) finalist.',
     ],
