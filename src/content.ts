@@ -147,7 +147,6 @@ export const projects: Project[] = [
     problem:
       'Trust badges are the small signals that tell a shopper a brand is legitimate. Matri’s were not doing their job, and the brand was missing from marketplaces where its customers already shop.',
     approach: [
-      'Ran a live stakeholder elicitation session to find the real problem behind the request.',
       'Audited the live website: 2 of its 6 trust badges linked to dead URLs.',
       'Checked distribution across platforms and documented the gaps, including no presence on Nykaa or Myntra.',
       'Turned the findings into a BRD, FRD and SRS, then broke the work into an Agile backlog.',
