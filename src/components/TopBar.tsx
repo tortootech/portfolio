@@ -1,10 +1,12 @@
-import { contact, resumeButton, site } from '../content';
+import { resumeButton, site } from '../content';
 import { scrollToTarget } from '../lib/scroll';
 import { useSection } from '../lib/store';
 import s from './TopBar.module.css';
 
-/** The resume lives in /public; BASE_URL keeps the link right under any base path (e.g. /vartika/). */
-export const resumeUrl = `${import.meta.env.BASE_URL}${contact.resume}`;
+/** The resume lives in /public; BASE_URL keeps the link right under any base path (e.g. /vartika/).
+ * __RESUME_HREF__ (vite.config.ts) adds ?v=<fingerprint>, so a replaced PDF always opens fresh. */
+declare const __RESUME_HREF__: string;
+export const resumeUrl = `${import.meta.env.BASE_URL}${__RESUME_HREF__}`;
 
 export function TopBar() {
   const { theme } = useSection();

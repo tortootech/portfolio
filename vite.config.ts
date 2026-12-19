@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import { about, chapters, contact, experience, hero, intro, projects, site, toolkit } from './src/content.ts';
@@ -21,6 +23,11 @@ function bootIntro(): Plugin {
   };
 }
 
+
+/** A short fingerprint of the resume PDF: it goes on every resume link, so a new PDF gets a new address
+ * and no browser (or email app) can keep showing an old saved copy. */
+const RESUME_V = createHash('sha256').update(readFileSync(new URL(`./public/${contact.resume}`, import.meta.url))).digest('hex').slice(0, 10);
+const resumeHref = `${contact.resume}?v=${RESUME_V}`;
 
 const abs = (path: string) => new URL(path, site.url).href;
 
@@ -99,13 +106,14 @@ function staticContent(): Plugin {
     '<h2>About</h2>',
     about.beats.map((b) => `<p>${esc(b.text)}</p>`).join(''),
     '<h2>Contact</h2>',
-    `<p>${esc(contact.location)}. Email: <a href="mailto:${contact.email}">${esc(contact.email)}</a>. <a href="${contact.linkedin}">LinkedIn</a> · <a href="${contact.github}">GitHub</a> · <a href="${abs(contact.resume)}">Resume (PDF)</a></p>`,
+    `<p>${esc(contact.location)}. Email: <a href="mailto:${contact.email}">${esc(contact.email)}</a>. <a href="${contact.linkedin}">LinkedIn</a> · <a href="${contact.github}">GitHub</a> · <a href="${abs(resumeHref)}">Resume (PDF)</a></p>`,
     '</main>',
   ].join('');
   return { name: 'static-content', transformIndexHtml: (h) => h.replace('<!--STATIC-->', html) };
 }
 
 export default defineConfig({
+  define: { __RESUME_HREF__: JSON.stringify(resumeHref) },
   // relative asset paths, so the build works at any address (e.g. https://tortootech.github.io/vartika/)
   base: './',
   // GitHub Pages serves this branch's /docs folder
